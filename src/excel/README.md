@@ -1,3 +1,3 @@
 # Schema workbooks
 
-Versioned Excel workbooks containing structured schema metadata. These workbooks provide source material for the generated HTML property tables in `../property/`; see the [maintainer guide](../README.md#generate-property-tables) for generation guidance.
+Versioned Excel workbooks retained as frozen historical baselines. They are no longer the editable property-table source for v2.1.0+ LinkML releases; see the [maintainer guide](../README.md#generate-property-tables).

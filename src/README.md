@@ -9,9 +9,10 @@ This guide explains how to edit and build the Health-RI metadata specification. 
 | Specification structure and publication metadata | `index.bs` | Edit the document configuration and includes here. |
 | Narrative chapters | `src/chapter/*.md` | Edit explanatory documentation here. |
 | Class descriptions | `src/class/*.md` | Edit class-level documentation here. |
-| Property definitions | `src/excel/HealthRI_v*.xlsx` | Source of truth for property metadata; use the intended version's workbook. |
+| Property definitions | `src/linkml/consolidated-reference.yaml`, `src/linkml/vocabularies.yaml`, `src/linkml/SOURCE.json` | Pinned canonical Reference export, vocabulary presentation metadata, and source provenance; update together from the reviewed metadata release. |
+| Historical schema workbooks | `src/excel/HealthRI_v*.xlsx` | Frozen historical baselines; not edited or copied for new LinkML releases. |
 | Vocabulary mappings and property links | `src/python/links.json` | Configuration used by the property-table generator. |
-| Property tables | `src/property/*.html` | Generated from Excel; regenerate rather than edit manually. |
+| Property tables | `src/property/*.html` | Generated from the Reference LinkML model; regenerate rather than edit manually. |
 | Styling and presentation scripts | `src/table/*.md` | Included by Bikeshed. |
 | Images and diagrams | `src/images/` | Maintain assets referenced by the specification. |
 | Generator and version checker | `src/python/` | Python utilities and regression tests. |
@@ -21,32 +22,49 @@ This guide explains how to edit and build the Health-RI metadata specification. 
 | Saved specifications | `releases/vX.Y.Z/` | Commit the HTML and required assets for each release; preserve published versions. |
 | Deployed site | `gh-pages` branch | Generated publication output. |
 
-Edit source files rather than generated HTML. Regenerate property tables when their workbook or generator configuration changes; narrative-only changes do not require regenerating them. Review generated differences before committing.
+Edit source files rather than generated HTML. Regenerate property tables when their pinned Reference input or generator configuration changes; narrative-only changes do not require regenerating them. Review generated differences before committing.
 
 Run the commands below from the repository root.
 
 ## Generate property tables
 
-Install the generator's Python dependencies:
+For v2.1.0 and later, property tables are generated from the reviewed canonical
+**Reference** LinkML schema, never from the derived FDP schema. Use Python 3.12:
 
 ```bash
-python -m pip install pandas openpyxl
+python -m pip install -r src/python/requirements.txt
+python src/python/LinkML_To_Html.py
+python src/python/LinkML_To_Html.py --check
 ```
 
-Select the intended workbook explicitly. For v2.1.0:
+The generator reads `src/linkml/consolidated-reference.yaml` through SchemaView,
+uses `src/linkml/vocabularies.yaml` for controlled-vocabulary presentation and
+retains `src/python/links.json` for presentation links. Both pinned source files
+are verified against `src/linkml/SOURCE.json` before any HTML is written.
+The output remains `src/property/*.html`; `Resource` has no properties and no
+table. The six-column display and Reference cardinalities are unchanged.
 
-```bash
-python src/python/Excel_To_Html.py --excel src/excel/HealthRI_v2.1.0.xlsx
-```
+For a new model release, pin the exact reviewed
+`dist/linkml/consolidated-reference.yaml` and `vocabularies/vocabularies.yaml`
+from the metadata repository, update the source commit, version and both SHA-256
+checksums in `SOURCE.json`, then regenerate, review, and commit the pins with
+their generated tables. Do not edit the pinned YAML to make documentation-only
+model changes. The model's authoritative edits belong in the metadata repository.
+To preview a separate output directory, use `--output-dir PATH`; the
+`--schema`, `--vocabularies`, and `--links` options select alternate paths while
+the pinned Reference checks remain mandatory.
 
-The generator writes `src/property/*.html`. Without `--excel`, it selects the workbook with the most recent modification timestamp, not the highest version number; tied timestamps require explicit selection. Commit the workbook or configuration changes together with their generated tables.
+The versioned Excel workbooks (including `src/excel/HealthRI_v2.1.0.xlsx`) and
+`src/python/Excel_To_Html.py` remain intact as frozen historical baselines, not
+inputs for new LinkML releases. The old command remains available for historical
+workbook reproduction.
 
 ```mermaid
 flowchart TD
     changed{"Property source changed?"}
-    changed -->|"Workbook or configuration"| generate["Generate tables from the intended workbook"]
+    changed -->|"Pinned Reference or configuration"| generate["Generate tables from Reference LinkML"]
     generate --> review["Review generated table differences"]
-    review --> commit["Commit sources and generated tables"]
+    review --> commit["Commit pins and generated tables"]
     changed -->|"Narrative only"| build["Build without regenerating tables"]
 ```
 
@@ -75,7 +93,7 @@ Run the existing version checker and Python regression tests:
 
 ```bash
 python src/python/check_version_consistency.py
-python -B -m unittest discover -s src/python/tests -v
+python -B -m pytest -v src/python/tests
 ```
 
 The version checker compares the status version, UML heading, and UML image reference; it does not check every release-related field. Review the remaining metadata using the [release checklist](../releases/README.md#prepare-and-save-a-version).

@@ -1,0 +1,16 @@
+{
+  "repository": "pedropaulofb/health-ri-metadata",
+  "branch": "linkml/phase-5-cutover",
+  "commit": "723b3184900f4b468367c2f42037a103af63b5e9",
+  "model_version": "2.1.0",
+  "files": {
+    "consolidated-reference.yaml": {
+      "source_path": "dist/linkml/consolidated-reference.yaml",
+      "sha256": "5ed54a961f88b51ff28a4f09f16c4fe80a7c3b67c8424ab551937a6df0a5d803"
+    },
+    "vocabularies.yaml": {
+      "source_path": "vocabularies/vocabularies.yaml",
+      "sha256": "6ce104d8cd02f27bb6ab1eb589ba592bf7b2a78e4196f8bb2dbedaeb3ba5b2e4"
+    }
+  }
+}

@@ -1,3 +1,3 @@
 # Documentation utilities
 
-Python utilities for generating HTML property tables from Excel workbooks and checking documentation version references. `links.json` supplies link configuration for the generator, and `tests/` contains regression tests.
+`LinkML_To_Html.py` generates HTML property tables from the pinned Reference LinkML schema and vocabulary data; `Excel_To_Html.py` is retained for historical workbook reproduction. `links.json` supplies presentation links, and `tests/` contains regression tests. See the [maintainer guide](../README.md#generate-property-tables).
