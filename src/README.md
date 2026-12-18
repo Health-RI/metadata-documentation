@@ -10,14 +10,13 @@ This guide explains how to edit and build the Health-RI metadata specification. 
 | Narrative chapters | `src/chapter/*.md` | Edit explanatory documentation here. |
 | Class descriptions | `src/class/*.md` | Edit class-level documentation here. |
 | Property definitions | `src/linkml/consolidated-reference.yaml`, `src/linkml/vocabularies.yaml`, `src/linkml/SOURCE.json` | Pinned canonical Reference export, vocabulary presentation metadata, and source provenance; update together from the reviewed metadata release. |
-| Historical schema workbooks | `src/excel/HealthRI_v*.xlsx` | Frozen historical baselines; not edited or copied for new LinkML releases. |
 | Vocabulary mappings and property links | `src/python/links.json` | Configuration used by the property-table generator. |
 | Property tables | `src/property/*.html` | Generated from the Reference LinkML model; regenerate rather than edit manually. |
 | Styling and presentation scripts | `src/table/*.md` | Included by Bikeshed. |
 | Images and diagrams | `src/images/` | Maintain assets referenced by the specification. |
 | Generator and version checker | `src/python/` | Python utilities and regression tests. |
 | Publication workflow | `.github/workflows/publish.yml` | Builds and publishes the specification. |
-| Version check workflow | `.github/workflows/version-consistency.yml` | Tests the version checker and checks current version references. |
+| Version check workflow | `.github/workflows/version-consistency.yml` | Runs the regression suite, checks Reference property-table drift and validates current version references. |
 | Rendered HTML | `index.html` | Generated output; do not edit manually. |
 | Saved specifications | `releases/vX.Y.Z/` | Commit the HTML and required assets for each release; preserve published versions. |
 | Deployed site | `gh-pages` branch | Generated publication output. |
@@ -54,10 +53,8 @@ To preview a separate output directory, use `--output-dir PATH`; the
 `--schema`, `--vocabularies`, and `--links` options select alternate paths while
 the pinned Reference checks remain mandatory.
 
-The versioned Excel workbooks (including `src/excel/HealthRI_v2.1.0.xlsx`) and
-`src/python/Excel_To_Html.py` remain intact as frozen historical baselines, not
-inputs for new LinkML releases. The old command remains available for historical
-workbook reproduction.
+The former Excel workbooks, generator and migration evidence are preserved in
+[Git history](https://github.com/pedropaulofb/metadata-documentation/tree/f6d37f29f3106730cf3ea618f7d88fb232d77e83). They are not required by the current documentation workflow.
 
 ```mermaid
 flowchart TD
@@ -112,7 +109,7 @@ flowchart TD
     publish --> pages["Publish latest page, saved versions, and images to gh-pages"]
 ```
 
-The [publication workflow](../.github/workflows/publish.yml) builds the specification for pull requests targeting `main`. A push to upstream `main` builds and publishes the latest specification, then copies committed saved versions and images to GitHub Pages. It does not regenerate property tables or saved version HTML. Pull requests targeting `v2.1` do not trigger that publication workflow; use a local build to preview them. The version consistency workflow runs on pushes and pull requests.
+The [publication workflow](../.github/workflows/publish.yml) builds the specification for pull requests targeting `main`. A push to upstream `main` builds and publishes the latest specification, then copies committed saved versions and images to GitHub Pages. It does not regenerate property tables or saved version HTML. Pull requests targeting `v2.1` do not trigger that publication workflow; use a local build to preview them. The version consistency workflow runs the Python regression tests, checks generated Reference property tables for drift and validates current version references on pushes and pull requests.
 
 ## Reference resources
 

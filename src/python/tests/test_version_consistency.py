@@ -98,15 +98,19 @@ class VersionConsistencyTests(unittest.TestCase):
         self.write_intro(version="2.1.7")
         self.assert_valid()
 
-    def test_current_generator_and_arbitrary_workbook_names_are_not_version_inputs(self):
+    def test_current_generator_and_linkml_pins_are_not_version_checker_inputs(self):
         scripts = self.root / "src/python"
         scripts.mkdir()
-        shutil.copyfile(ROOT / "src/python/Excel_To_Html.py", scripts / "Excel_To_Html.py")
-        excel = self.root / "src/excel"
-        excel.mkdir()
-        # These are not opened or selected by the documentation version checker.
-        for filename in ["arbitrary workbook.xlsx", "HealthRI_v99.0.0.xlsx"]:
-            (excel / filename).touch()
+        shutil.copyfile(ROOT / "src/python/LinkML_To_Html.py", scripts / "LinkML_To_Html.py")
+        linkml = self.root / "src/linkml"
+        linkml.mkdir()
+        # The property-table generator validates model provenance separately.
+        (linkml / "consolidated-reference.yaml").write_text(
+            "version: 99.0.0\n", encoding="utf-8"
+        )
+        (linkml / "SOURCE.json").write_text(
+            '{"model_version": "99.0.0"}\n', encoding="utf-8"
+        )
         self.assert_valid()
 
     def test_full_version_mismatch_is_rejected_including_patch_difference(self):

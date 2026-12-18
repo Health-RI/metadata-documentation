@@ -15,11 +15,15 @@ For the latest specification and citation guidance, see the [repository overview
 
 Run commands from the repository root. The example below illustrates preparing v2.2.0 after v2.1.0 has been published; substitute the intended version and its actual previous release.
 
-1. Update the workbook and other sources for the intended release. If property source material changes, regenerate its tables, selecting the input explicitly:
+1. Pin the canonical **Reference** LinkML export and vocabulary data for the intended model release in `src/linkml/`, and update `SOURCE.json` with the source repository, branch, exact commit, version and checksums. Follow the [maintainer guide](../src/README.md#generate-property-tables) for the pinning procedure. Regenerate and verify the tables:
 
    ```bash
-   python src/python/Excel_To_Html.py --excel src/excel/HealthRI_v2.2.0.xlsx
+   python -m pip install -r src/python/requirements.txt
+   python src/python/LinkML_To_Html.py
+   python src/python/LinkML_To_Html.py --check
    ```
+
+   Review the generated changes with the pinned schema and vocabulary changes; do not use the derived FDP schema.
 
 2. Update the publication metadata in `index.bs`:
 
@@ -31,7 +35,7 @@ Run commands from the repository root. The example below illustrates preparing v
    | `Previous Version` | `https://w3id.org/health-ri/metadata/docs/v2.1.0` |
    | `TR` | Keep `https://w3id.org/health-ri/metadata/docs` |
 
-   Keep the UML heading and diagram reference in `src/chapter/4-introduction.md` consistent with the version. Review `CITATION.cff` so its version, publication status, and citation URL describe the released specification.
+   Keep the UML heading, diagram reference and Reference LinkML model link in `src/chapter/4-introduction.md` consistent with the version and the pinned model source. Review `CITATION.cff` so its version, publication status, and citation URL describe the released specification.
 
 3. Register version access before building the snapshot:
 
